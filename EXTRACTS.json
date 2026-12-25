@@ -1,0 +1,100 @@
+{
+  "scripts/check_schedule.py": {
+    "definitions": [
+      "check_scenarios"
+    ],
+    "source": "scripts/check_schedule.py",
+    "source_sha256": "220f514672fd684a301ccf6a58f7fff474cb2e22e056469fa583a920a5e66793"
+  },
+  "scripts/local_assets.py": {
+    "definitions": [
+      "MODEL",
+      "MODEL_SHA",
+      "BIN_SHA",
+      "SERVER"
+    ],
+    "source": "scripts/local_assets.py",
+    "source_sha256": "0a9bab0486e0177a0815081f533496a241c2bcd84dd69867791076294da0f675"
+  },
+  "scripts/local_replay.py": {
+    "definitions": [
+      "PUBLIC",
+      "RECEIPTS",
+      "TABLE",
+      "REPORT",
+      "require",
+      "replay"
+    ],
+    "source": "scripts/local_replay.py",
+    "source_sha256": "07ec40cfdfa368caeb8ad509979b125389529caed8e4006f214feefba118d41e"
+  },
+  "scripts/local_study.py": {
+    "definitions": [
+      "BATCH",
+      "STAGE",
+      "settings",
+      "payload"
+    ],
+    "source": "scripts/local_study.py",
+    "source_sha256": "79a1261889c99cc58e263c395189eeb09d03938beca376db92ac5ab741d413a3"
+  },
+  "scripts/pilot_gate.py": {
+    "definitions": [
+      "require",
+      "verify_response"
+    ],
+    "source": "scripts/pilot_gate.py",
+    "source_sha256": "cd0f5dd566287585327e5b88542adf16267967d2825cde9953d0807a17ec6f87"
+  },
+  "scripts/section23.py": {
+    "definitions": [
+      "ROOT",
+      "TABLE",
+      "PHASES",
+      "R",
+      "require",
+      "render_csv",
+      "results",
+      "fallback"
+    ],
+    "source": "scripts/section23.py",
+    "source_sha256": "c072f4dc2b8e6e3cafa55585f429a20a7b07b5d1682309a2baa40f3f6f805b3b"
+  },
+  "src/agentic_recovery/config.py": {
+    "definitions": [
+      "utc",
+      "canonical",
+      "digest",
+      "write_json"
+    ],
+    "source": "src/agentic_recovery/config.py",
+    "source_sha256": "a81d30ad79e0f12c38bb5ba07b58e7be0b96ed5a6cd7ace08d853d21d2ba8e89"
+  },
+  "src/agentic_recovery/experiments/runner.py": {
+    "definitions": [
+      "POLICIES",
+      "plans",
+      "flatten"
+    ],
+    "source": "src/agentic_recovery/experiments/runner.py",
+    "source_sha256": "cfbbc8de3e4c67edd428c7c4d626c9afd9cb6204fc7a900e59a3a1e838f34e90"
+  },
+  "src/agentic_recovery/providers/__init__.py": {
+    "definitions": [
+      "PILOTS",
+      "pilot_suffix",
+      "pilot",
+      "estimate",
+      "request_body"
+    ],
+    "source": "src/agentic_recovery/providers/__init__.py",
+    "source_sha256": "6eb8c7e7284719d3080b465c5ab62257e2c48bd6fbca99b3f17a81f1437fe426"
+  },
+  "src/agentic_recovery/providers/preflight.py": {
+    "definitions": [
+      "LEGACY"
+    ],
+    "source": "src/agentic_recovery/providers/preflight.py",
+    "source_sha256": "70771424058882ef3303b73287ff87e6ef30452261b0c27e0d8e60ac3f8844a2"
+  }
+}

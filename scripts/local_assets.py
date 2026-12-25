@@ -1,0 +1,10 @@
+from pathlib import Path
+CACHE = Path(".")
+
+MODEL = "Qwen3-0.6B-Q8_0.gguf"
+
+MODEL_SHA = "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+
+BIN_SHA = "e22b3086758fb63226ac850f2e64de38128ec833290147c8cc0d4c27d11c3826"
+
+SERVER = CACHE / "b13705/llama-server.exe"

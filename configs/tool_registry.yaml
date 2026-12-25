@@ -1,0 +1,18 @@
+# The same typed request shape is used with each registered operation.
+request:
+  required: [intent, object_id, quantity]
+  read_scope: public_projection
+  idempotency_key_scope: [episode, tool, key]
+  risk: synthetic_only
+tools:
+  create_order: {semantics: non_idempotent_write, effects: [order], key: true, compensation: cancel_order}
+  add_payment_attempt: {semantics: non_idempotent_write, effects: [payment], key: true}
+  reserve_inventory: {semantics: non_idempotent_write, effects: [reservation], key: true, compensation: release_inventory}
+  reserve_and_record: {semantics: non_idempotent_write, effects: [reservation, receipt], key: true, compensation: release_inventory}
+  set_order_status: {semantics: idempotent_write, effects: [status], key: true}
+  emit_notification: {semantics: non_idempotent_write, effects: [notification], key: true}
+  get_order: {semantics: read_only, effects: [], key: false}
+  inspect_effects: {semantics: read_only, effects: [], key: false}
+  verify_order_invariants: {semantics: read_only, effects: [], key: false}
+  release_inventory: {semantics: non_idempotent_write, effects: [release], key: true, inverse_only: true}
+  cancel_order: {semantics: non_idempotent_write, effects: [cancel], key: true, inverse_only: true}

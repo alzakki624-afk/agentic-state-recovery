@@ -1,0 +1,17 @@
+stage: pilot
+study: attribution
+candidate_only: true
+allocation: kimi27b
+seeds: [90501, 90502, 90503, 90504]
+replicates: 1
+calls_per_episode: 1
+input_allowance: 2304
+max_output: 4608
+max_tool_retry: 1
+min_interval_s: 65
+timeout_s: 150
+model_candidate: kimi-k2.7-code
+multiplier_estimate: 1
+quota_authorized: 0
+controller: client_json
+prompt_version: v2

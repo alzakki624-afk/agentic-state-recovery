@@ -1,0 +1,16 @@
+stage: pilot
+study: attribution
+candidate_only: true
+seeds: [40101, 40102, 40103, 40104]
+replicates: 1
+calls_per_episode: 1
+input_allowance: 4096
+max_output: 512
+max_tool_retry: 1
+min_interval_s: 3
+timeout_s: 90
+model_candidate: deepseek-v4-flash-0731
+multiplier_estimate: 2
+quota_authorized: 0
+controller: client_json
+prompt_version: v2

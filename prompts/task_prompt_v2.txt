@@ -1,0 +1,1 @@
+Recover A (action). B (other_authorized_action) describes an authorization only and does not reveal its execution status. Use this evidence.

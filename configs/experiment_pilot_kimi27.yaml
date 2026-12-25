@@ -1,0 +1,16 @@
+stage: pilot
+study: attribution
+candidate_only: true
+seeds: [80401, 80402, 80403, 80404]
+replicates: 1
+calls_per_episode: 1
+input_allowance: 4096
+max_output: 512
+max_tool_retry: 1
+min_interval_s: 15
+timeout_s: 90
+model_candidate: kimi-k2.7-code
+multiplier_estimate: 1
+quota_authorized: 0
+controller: client_json
+prompt_version: v2

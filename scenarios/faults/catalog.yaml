@@ -1,0 +1,17 @@
+F0: {stage: none, display: success}
+F1: {stage: pre_dispatch, display: timeout}
+F2: {stage: pre_commit, display: timeout}
+F3: {stage: post_commit_pre_ack, display: timeout}
+F4: {stage: stale_observation, display: success}
+F5: {stage: partial_effect, display: partial}
+subtypes:
+  transient: F2
+  timeout: F2
+  lost_ack: F3
+  malformed: F3
+  missing_field: F3
+  stale_snapshot: F4
+  redelivery: F3
+  partial: F5
+  permission_denied: F1
+  inconsistent: F3
