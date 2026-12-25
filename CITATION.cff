@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the version of this software used in your work."
 title: "Agentic State Recovery: Reservation Recovery Tool"
-version: "1.0.0"
+version: "1.1.0"
 date-released: 2026-12-25
 type: software
 authors:
@@ -9,7 +9,7 @@ authors:
     given-names: Ahmad
     orcid: https://orcid.org/0009-0002-1614-8221
 repository-code: "https://github.com/alzakki624-afk/agentic-state-recovery"
-url: "https://github.com/alzakki624-afk/agentic-state-recovery/releases/tag/v1.0.0"
+url: "https://github.com/alzakki624-afk/agentic-state-recovery/releases/tag/v1.1.0"
 license: MIT
 keywords:
   - software testing

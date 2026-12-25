@@ -1,13 +1,34 @@
-# Reservation recovery tool v1.0.0
+# Reservation recovery tool v1.1.0
 
-Use this local tool to test which decisions are possible after a timed-out reservation.
-Extract this entire ZIP, open a terminal in the extracted folder, and use Python 3.12
-or newer. Both entry points use the standard library. No installation, service account,
-model weights, network access or experiment records are needed.
+A reservation times out. One record remains, but either of two buyers could own it.
+Should the agent retry, continue or abstain? Explore the consequences across eight
+balanced cases from *Whose Reservation Was Committed? Testing Agent Recovery After a Timeout*.
 
-## Start here
+## Use the calculator
 
-The first public release is [v1.0.0](https://github.com/alzakki624-afk/agentic-state-recovery/releases/tag/v1.0.0). It includes the calculator, tests and selected source files for an offline replication study. The experimental simulator keeps its internal version 0.1.0 for reproducibility. The calculator runs independently of the simulator.
+[Download calculator.html](https://github.com/alzakki624-afk/agentic-state-recovery/releases/download/v1.1.0/calculator.html)
+and open the file in a browser. It works offline and requires no installation.
+Select limits on duplicates and false reports. The chart shows the action probabilities
+on the ambiguous input. The counts refer to all eight cases. **All limits** compares
+the 25 settings. **Method** explains which observations distinguish the two buyers.
+
+## Choose a version
+
+| Purpose | Download |
+| --- | --- |
+| Interactive calculator, tests and source | [Tool v1.1.0](https://github.com/alzakki624-afk/agentic-state-recovery/releases/download/v1.1.0/source.zip) |
+| Original Python distribution used in the paper | [Tool v1.0.0](https://github.com/alzakki624-afk/agentic-state-recovery/releases/tag/v1.0.0) |
+| Reproduce the study with the data and replay scripts | [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25623193) · [replication.zip](https://zenodo.org/records/25623193/files/replication.zip?download=1) |
+
+The browser interface changed in v1.1.0. The Python calculator still reports v1.0.0.
+The simulator retains its original internal version 0.1.0. The Zenodo DOI identifies
+the study archive. For the browser interface, cite the corresponding GitHub release.
+
+## Run the Python calculator
+
+Extract source.zip and open a terminal in the extracted folder. The two Python entry
+points require Python 3.12 or newer and use only the standard library. No service
+account, model weights or experiment records are needed.
 
 Original code is available under the [MIT licence](LICENSE). Original data and documentation use [CC BY 4.0](LICENSE-DATA.md). Generative AI tools assisted with study design, implementation, tests, analysis and documentation. The tests compare decisions with the expected counts on synthetic cases.
 
@@ -90,6 +111,14 @@ decimals or fractions. Results are exact rational strings. The default costs are
 illustrative. A perfect lookup strictly improves expected loss only when its cost
 is below the reported break-even level. The tool estimates no deployment frequencies.
 
+## Check the browser calculations
+
+With Node.js 18 or newer and Python available, run
+`node calculator_selftest.cjs`.
+The test compares nine outputs at all 25 settings with exact fractions from the
+Python calculator. To select a specific Python executable, pass its path as the
+first argument. Node.js is optional for users of the calculator.
+
 ## Machine-readable output
 
 ~~~text
@@ -115,5 +144,5 @@ src/agentic_recovery/experiments/design.py for scheduling and
 scripts/attribution_frontier.py for the ledger-based reference calculation.
 EXTRACTS.json identifies modules reduced for offline replay. Those research scripts
 depend on data and versions supplied in replication.zip. For full replay use the
-README.md at the root of replication.zip, which includes this calculator.
-CHECKSUMS.json records SHA-256 for every other member of this archive.
+README.md at the root of replication.zip, which includes the original Python calculator.
+CHECKSUMS.json records SHA-256 for each other member of the v1.1.0 source.zip archive.

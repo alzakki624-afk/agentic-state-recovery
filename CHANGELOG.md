@@ -1,5 +1,14 @@
 # Release history
 
+## [v1.1.0](https://github.com/alzakki624-afk/agentic-state-recovery/releases/tag/v1.1.0) (2026-12-25)
+
+- Compare all 25 pairs of error limits and explore the decision probabilities in an offline browser.
+- Reproduce a selection with a matching Python command.
+- Check the nine fields at each setting with the optional Node.js test.
+- Include the HTML calculator, test and citation metadata in source.zip with a complete file manifest.
+
+This update keeps the v1.0.0 Python tool, data and [Zenodo replication package](https://doi.org/10.5281/zenodo.25623193) unchanged.
+
 ## [v1.0.0](https://github.com/alzakki624-afk/agentic-state-recovery/releases/tag/v1.0.0) (2026-12-25)
 
 First public release. It covers the two-order experiment in *Whose Reservation Was Committed? Testing Agent Recovery After a Timeout*.

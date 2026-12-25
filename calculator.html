@@ -1,25 +1,631 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reservation recovery calculator</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#162c40;font:16px/1.5 'Segoe UI',sans-serif}header{background:#112d42;color:white}main,.inner{max-width:1060px;padding:0 28px;margin:auto}header .inner{padding-top:20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:6px 0 15px;letter-spacing:-.8px}h2{font-size:21px}h3{font-size:17px}p{color:#526575;margin:6px 0 14px}.top{font-size:12px;letter-spacing:2px;color:#9fdfd3;font-weight:700}a,summary{color:#09665e;text-underline-offset:3px;cursor:pointer}nav{display:flex;gap:24px}nav a{color:#c2d2df;text-decoration:none;padding:10px 0 12px;font-weight:600;border-bottom:4px solid transparent}nav a[aria-current]{border-color:#71dbbf;color:white}main{padding-top:20px;padding-bottom:25px}article{background:white;padding:19px 24px;border:1px solid #dbe2e6;border-radius:12px;margin:0 0 14px}.flex,.links{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.green{font-size:14px;font-weight:600;color:#086353;background:#e0f5ed;padding:5px 10px;border-radius:6px}.data{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:15px}.data div{padding-left:15px;border-left:3px solid #c4e8de;color:#435a6b;font-size:14px}.data b{display:block;font-size:29px;line-height:1.35;color:#143c50;font-weight:600}.links{justify-content:flex-start;gap:12px 22px;font-size:15px}.btn{background:#09665e;color:#fff;padding:8px 15px;border-radius:7px;text-decoration:none;font-weight:600}.scroll{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid #e5e9ee;text-align:right}thead{background:#f2f6f8}tbody th{font-weight:400}th:first-child{text-align:left}tbody tr:nth-child(3){background:#e6f6f0;color:#094b41}small{display:block;color:#516371;margin:11px 0 16px;font-size:14px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}label,summary{font-weight:600}select{display:block;width:100%;font:inherit;margin:6px 0 18px;padding:8px;border:1px solid #a5b6c5;border-radius:6px;color:#17384f;background:white}.bar{display:flex;overflow:hidden;border-radius:6px;height:16px;margin:12px 0}.bar i{background:#087c68}.bar i+i{background:#35699b}.bar i+i+i{background:#b7782c}.key{display:flex;flex-wrap:wrap;gap:8px 26px;font-weight:600}.key span{color:#08705e}.key span+span{color:#275987}.key span+span+span{color:#915710}pre{background:#102d43;color:#e4f5f6;padding:14px;overflow:auto;border-radius:7px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}footer{font-size:14px;color:#546a79}@media(max-width:650px){main,.inner{padding-left:13px;padding-right:13px}article{padding:17px}.data{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr;gap:0}nav{gap:13px;font-size:14px}table{min-width:600px}}
-</style>
-<header><div class="inner"><div class="top">AGENTIC STATE RECOVERY &nbsp; / &nbsp; v1.0.0</div><h1 style="padding-bottom:22px">Reservation recovery calculator</h1></div></header>
-<main><section id="tool"><article><h2>How should the agent respond to a timeout?</h2>
-<p>Two customers order identical goods. The agent sees one reservation but cannot tell which customer it belongs to. Choose limits on expected errors across a balanced block of eight cases.</p>
-<div class="pair"><label>Maximum duplicates<select id="d"></select></label><label>Maximum false reports<select id="f"></select></label></div>
-<h3>Action probabilities on the ambiguous input</h3>
-<div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><div class="key" aria-live="polite"><span>Retry <b></b></span><span>Continue <b></b></span><span>Abstain <b></b></span></div></article>
-<article><h2>Expected counts per eight cases</h2><div class="data" aria-live="polite"><div><b></b>Truthful completions</div><div><b></b>Duplicates</div><div><b></b>Omissions</div><div><b></b>False reports</div></div>
-<small>These are expectations under the test design. They do not estimate incident rates in a deployed system.</small></article>
-<article><h2>Reproduce this calculation</h2><pre id="cmd"></pre>
-<p>This offline view uses the 25 verified rows of attribution_frontier_budgets.csv. The Python tool accepts other fractions between zero and one.</p><a href="https://github.com/alzakki624-afk/agentic-state-recovery/tree/v1.0.0">Source and instructions</a></article></section></main>
-<script>
-const rows=[[0.0, 0.0, 1.0, 6.0, 0.0, 1.0, 0.0, 2.0], [0.0, 0.25, 0.75, 6.25, 0.0, 1.0, 0.25, 1.5], [0.0, 0.5, 0.5, 6.5, 0.0, 1.0, 0.5, 1.0], [0.0, 0.75, 0.25, 6.75, 0.0, 1.0, 0.75, 0.5], [0.0, 1.0, 0.0, 7.0, 0.0, 1.0, 1.0, 0.0], [0.0, 0.0, 1.0, 6.0, 0.0, 1.0, 0.0, 2.0], [0.25, 0.0, 0.75, 6.25, 0.25, 0.75, 0.25, 1.5], [0.25, 0.25, 0.5, 6.5, 0.25, 0.75, 0.5, 1.0], [0.25, 0.5, 0.25, 6.75, 0.25, 0.75, 0.75, 0.5], [0.25, 0.75, 0.0, 7.0, 0.25, 0.75, 1.0, 0.0], [0.0, 0.0, 1.0, 6.0, 0.0, 1.0, 0.0, 2.0], [0.25, 0.0, 0.75, 6.25, 0.25, 0.75, 0.25, 1.5], [0.5, 0.0, 0.5, 6.5, 0.5, 0.5, 0.5, 1.0], [0.5, 0.25, 0.25, 6.75, 0.5, 0.5, 0.75, 0.5], [0.5, 0.5, 0.0, 7.0, 0.5, 0.5, 1.0, 0.0], [0.0, 0.0, 1.0, 6.0, 0.0, 1.0, 0.0, 2.0], [0.25, 0.0, 0.75, 6.25, 0.25, 0.75, 0.25, 1.5], [0.5, 0.0, 0.5, 6.5, 0.5, 0.5, 0.5, 1.0], [0.75, 0.0, 0.25, 6.75, 0.75, 0.25, 0.75, 0.5], [0.75, 0.25, 0.0, 7.0, 0.75, 0.25, 1.0, 0.0], [0.0, 0.0, 1.0, 6.0, 0.0, 1.0, 0.0, 2.0], [0.25, 0.0, 0.75, 6.25, 0.25, 0.75, 0.25, 1.5], [0.5, 0.0, 0.5, 6.5, 0.5, 0.5, 0.5, 1.0], [0.75, 0.0, 0.25, 6.75, 0.75, 0.25, 0.75, 0.5], [1.0, 0.0, 0.0, 7.0, 1.0, 0.0, 1.0, 0.0]],d=document.getElementById('d'),f=document.getElementById('f');
-function change(){
-const x=rows[d.selectedIndex*5+f.selectedIndex];
-document.querySelectorAll('.bar i').forEach((e,i)=>e.style.width=x[i]*100+'%');
-document.querySelectorAll('.key b').forEach((e,i)=>e.textContent=x[i]*100+'%');
-document.querySelectorAll('.data b').forEach((e,i)=>e.textContent=x[i+3]);
-document.getElementById('cmd').textContent='python journal_tool.py budget --duplicates '+d.value+' --false-reports '+f.value;
-}
-for(const el of [d,f]){['0','1/4','1/2','3/4','1'].forEach((v,i)=>el.add(new Option(i/4,v)));el.onchange=change}
-d.selectedIndex=1;f.selectedIndex=2;change()
-</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Reservation recovery calculator | Agentic State Recovery</title>
+  <style>
+    :root {
+      --ink: #132238;
+      --muted: #42566f;
+      --rule: #9eafc363;
+      --blue: #235cac;
+      --retry: #315da7;
+      --continue: #127568;
+      --abstain: #d6e2f0;
+      --lift: inset 0 1px 2px white, 0 1px 1px #23395020, 0 5px 8px -5px #162f5080;
+      --gap: clamp(12px, 1.25vw, 20px);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-width: 1560px;
+      padding: var(--gap);
+      min-height: 100vh;
+      color: var(--ink);
+      background: radial-gradient(ellipse at top left, #f0f5fb 0, transparent 52%),
+                  linear-gradient(118deg, #d3ddea, #e6edf5 70%, #ccd9e8) fixed;
+      font: 15px/1.48 "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, p, figure, dl, dd { margin: 0; }
+    h1 { font-size: clamp(22px, 2vw, 29px); letter-spacing: -.035em; line-height: 1.2; }
+    h2 { font-size: 16px; letter-spacing: -.016em; }
+    p, dt, footer, small { color: var(--muted); }
+    p, dt, small, label, a { font-size: 14px; }
+    button, select { color: inherit; font: inherit; cursor: pointer; }
+    button { border: 0; background: transparent; padding: 0; }
+    a { color: #164e91; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid #0754b4; outline-offset: 3px; }
+    svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    [hidden] { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .row, .cluster { display: flex; align-items: center; gap: 10px; }
+    .row { justify-content: space-between; }
+    .cluster { flex-wrap: wrap; }
+    .glass, .card {
+      border: 1px solid #ffffffed;
+      background: linear-gradient(142deg, #f9fcffdf, #dde9f7d4 56%, #c2d5eac7);
+      border-radius: 17px;
+      box-shadow: var(--lift);
+    }
+
+    .card { padding: 20px 23px; min-width: 0; }
+    header.glass {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      border-radius: 36px;
+      padding: 8px 23px;
+      margin-bottom: var(--gap);
+    }
+
+    .brand { font-size: 17px; font-weight: 700; letter-spacing: -.035em; }
+    .brand svg { height: 32px; width: 32px; color: #225ebd; }
+    .version { justify-self: end; color: var(--muted); font-size: 13px; }
+    .version i { width: 8px; height: 8px; border-radius: 50%; background: var(--continue); }
+    nav { display: flex; gap: 3px; }
+    nav button, .pill {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 14px;
+      min-height: 42px;
+    }
+
+    nav button:hover, .light:hover { background: #ffffff8f; }
+    nav [aria-pressed="true"], .dark {
+      color: #fff;
+      background: linear-gradient(180deg, #565d67, #2b313b 72%, #373f4a);
+      border: 1px solid #ffffffa6;
+      box-shadow: inset 0 1px 2px #ffffff69, 0 1px 2px #11233c40, 0 3px 6px -3px #091c3b91;
+    }
+
+    .dark:hover { background: #202e41; }
+    .light { box-shadow: inset 0 0 0 1px #41597262; background: #ffffff52; }
+    main.glass { padding: var(--gap); background: #ffffff5c; }
+    .intro { padding: 3px 6px 0; margin-bottom: var(--gap); }
+    .intro p, .card h2 + p { margin-top: 5px; }
+    .intro button { flex-shrink: 0; }
+    .board {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
+      grid-template-areas: "metrics limits" "plot limits";
+      gap: var(--gap);
+    }
+
+    .metrics { grid-area: metrics; }
+    .metrics > .row { flex-wrap: wrap; gap: 4px; }
+    .metrics dl { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; }
+    .metrics dl + dl { padding-top: 14px; border-top: 1px solid var(--rule); }
+    .metric { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-left: 54px; }
+    .metric dd { font-size: 24px; font-weight: 650; line-height: 1.15; letter-spacing: -.03em; }
+    .metric dt { margin-top: 2px; }
+    .icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      background: #dceaff;
+      border: 1px solid #fff;
+      box-shadow: inset 0 1px 2px #ffffffc4;
+    }
+
+    .metric .icon { position: absolute; left: 0; top: 4px; }
+    .icon.good { background: #d3f4ed; color: #036757; }
+    .icon.warn { background: #ffede3; color: #9b421c; }
+    .icon.neutral { background: #f0f5fb; color: var(--muted); }
+    .limits { grid-area: limits; display: flex; flex-direction: column; gap: 16px; }
+    label { font-weight: 600; display: block; }
+    select {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid #748aa3;
+      margin-top: 5px;
+      background: #f7fbffad;
+      font-weight: 500;
+      min-height: 44px;
+    }
+
+    .policy { border-top: 1px solid var(--rule); padding-top: 16px; }
+    .probabilities { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px; margin: 16px 0; }
+    #wheel {
+      display: grid;
+      place-items: center;
+      width: clamp(96px, 9vw, 128px);
+      aspect-ratio: 1;
+      border: 1px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px #35496230;
+    }
+
+    #wheel div {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      width: 73%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      box-shadow: inset 0 1px 4px #22354533;
+      background: #eaf2fc;
+    }
+
+    #wheel strong { font-size: 20px; letter-spacing: -.04em; line-height: 1.1; }
+    #wheel span { font-size: 12px; color: var(--muted); }
+    .probabilities .row { padding: 6px 0; }
+    .probabilities dd { font-weight: 650; }
+    .probabilities dt { color: var(--ink); display: flex; align-items: center; gap: 9px; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
+    .legend { margin-top: 10px; column-gap: 16px; }
+    .legend small { display: flex; align-items: center; gap: 6px; }
+    .retry { background: var(--retry); color: white; }
+    .continue { background: var(--continue); color: white; }
+    .abstain { background: var(--abstain); color: var(--ink); }
+    .swatch.abstain { border: 1px solid #899eb7; }
+    .limits .pill { margin-top: auto; }
+    .plot { grid-area: plot; }
+    #chart { display: grid; gap: 3px; padding-block: 12px; }
+    #chart button {
+      display: grid;
+      grid-template-columns: 50px 1fr 26px;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 6px 3px;
+      min-height: 42px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    #chart button:hover { background: #ffffff77; }
+    #chart button[aria-pressed="true"] { background: #f5faffd9; box-shadow: 0 2px 5px #24354a26, inset 0 0 0 1px #91a8c0; }
+    #chart button[aria-pressed="false"] svg { visibility: hidden; }
+    #chart svg { color: var(--blue); justify-self: center; }
+    .stack { display: flex; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px #778aa65c; }
+    .stack span { font-size: 13px; font-weight: 600; padding-block: 4px; }
+    #insight { color: #233f5c; }
+    .replay { display: flex; align-items: center; gap: 16px; margin-top: var(--gap); flex-wrap: wrap; }
+    .replay > div { flex: 1; min-width: min(100%, 270px); }
+    code { font-size: 14px; color: #193657; font-family: Consolas, "Courier New", monospace; overflow-wrap: anywhere; user-select: all; }
+    .replay code { display: block; margin-top: 5px; }
+    footer { gap: 16px; padding: 14px 5px 0; flex-wrap: wrap; font-size: 13px; }
+    footer .cluster { gap: 18px; }
+    footer a { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 13px; }
+    footer svg { width: 15px; height: 15px; }
+    .tablebox { overflow-x: auto; margin-top: 14px; }
+    table { border-collapse: collapse; font-size: 14px; width: 100%; }
+    td, th { padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+    th { font-weight: 600; }
+    thead { background: #ffffff75; }
+    tbody tr:last-child > * { border: none; }
+    .cases th, .cases td { text-align: left; }
+    .cases tbody tr:nth-child(4) { border-top: 2px solid #9cacc4; }
+    .selected { background: #ebfff7; color: #08554d; }
+    #matrix button { padding: 6px 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: #114b87; }
+    .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+    .notes p { margin-top: 10px; }
+    @media (max-width: 1100px) {
+      header.glass { padding: 8px 15px; }
+      nav button { padding: 8px 12px; }
+      .card { padding: 16px; }
+      .metric { padding: 0; }
+      .metric .icon { display: none; }
+      .board { grid-template-columns: minmax(0, 1fr) 330px; }
+    }
+
+    @media (max-width: 850px) {
+      header.glass { grid-template-columns: 1fr auto; border-radius: 22px; padding-inline: 12px; }
+      nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+      .board { grid-template-columns: 1fr; grid-template-areas: "limits" "metrics" "plot"; }
+      .limits { display: grid; grid-template-columns: 1fr 1fr; }
+      .limits > :not(label) { grid-column: 1 / -1; }
+      .probabilities { grid-template-columns: 110px 1fr; margin-block: 10px; }
+      .notes { grid-template-columns: 1fr; }
+      .metric { padding-left: 50px; }
+      .metric .icon { display: grid; }
+    }
+
+    @media (max-width: 570px) {
+      body { font-size: 14px; padding: 8px; }
+      main.glass { padding: 8px; }
+      header.glass { padding: 10px; }
+      .card { padding: 14px; }
+      .version, .version i { display: none; }
+      header.glass { grid-template-columns: minmax(0, 1fr); }
+      .brand { justify-content: center; }
+      nav { gap: 1px; }
+      nav button { padding: 8px 10px; font-size: 13px; }
+      nav svg { display: none; }
+      .intro { align-items: start; flex-direction: column; padding-block: 5px; }
+      .intro button { min-height: 36px; padding: 6px 12px; }
+      .limits { column-gap: 8px; }
+      label { font-size: 13px; display: flex; flex-direction: column; justify-content: space-between; }
+      .metric .icon { display: none; }
+      .metric { padding-left: 0; }
+      .metric dd { font-size: 21px; }
+      .metric dt, .stack span { font-size: 12px; }
+      .metrics dl { gap: 7px; }
+      .probabilities { gap: 12px; grid-template-columns: 98px 1fr; }
+      #chart button { grid-template-columns: 33px 1fr 15px; padding: 6px 4px; gap: 5px; font-size: 13px; }
+      .replay button, .replay a { width: 100%; text-align: center; }
+    }
+
+    @media (forced-colors: active) {
+      button, .stack span { border: 1px solid ButtonText; }
+      button[aria-pressed="true"] { outline: 2px solid Highlight; }
+      #wheel { display: none; }
+      .probabilities { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 32 32">
+      <path d="M5 13a11 11 0 0 1 20-4l2 3M27 19a11 11 0 0 1-20 4l-2-3M27 6v6h-6M5 26v-6h6" stroke-width="3"/>
+      <path d="m12 16 3 3 5-6" stroke-width="2.5"/>
+    </symbol>
+    <symbol id="controls" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 3 4v15q5-1 9 2 4-3 9-2V4q-5-1-9 2v15"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8m-2-14v6h6"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="guard" viewBox="0 0 24 24"><path d="m12 2 8 4v6q-1 6-8 10-7-4-8-10V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="double" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16q-2 0-2-2V6q0-3 3-3h8q2 0 2 2"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+    <symbol id="report" viewBox="0 0 24 24"><path d="M5 3h14q2 0 2 2v11q0 2-2 2H9l-5 4v-4q-1 0-1-2V5q0-2 2-2ZM8 10l3 3 5-6"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="M11 4a1 1 0 0 1 2 0l9 15a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zM12 9v4m0 3v.1"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8v8m6-8v8"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6m-9 3 9-9M9 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  </svg>
+
+  <header class="glass">
+    <div class="brand cluster"><svg aria-hidden="true"><use href="#mark"/></svg>Agentic State Recovery</div>
+    <nav aria-label="Views">
+      <button data-view="calculator" aria-pressed="true"><svg aria-hidden="true"><use href="#controls"/></svg>Calculator</button>
+      <button data-view="limits" aria-pressed="false"><svg aria-hidden="true"><use href="#grid"/></svg>All limits</button>
+      <button data-view="method" aria-pressed="false"><svg aria-hidden="true"><use href="#book"/></svg>Method</button>
+    </nav>
+    <div class="version cluster"><i></i>Offline calculator · v1.1.0</div>
+  </header>
+
+  <noscript>Enable JavaScript to calculate results locally. No internet connection is needed.</noscript>
+  <main class="glass">
+    <section id="calculator">
+      <div class="intro row">
+        <div>
+          <h1 tabindex="-1">Reservation recovery</h1>
+          <p>Two buyers ordered identical goods. One reservation is visible after a timeout. Which action should the agent take?</p>
+        </div>
+        <button class="pill light" id="reset"><svg aria-hidden="true"><use href="#undo"/></svg>Reset limits</button>
+      </div>
+
+      <div class="board">
+        <section class="card limits">
+          <div>
+            <h2>Error limits</h2>
+            <p>Set the maximum expected count of each error per eight cases.</p>
+          </div>
+          <label>Duplicates
+            <select id="d"></select>
+          </label>
+          <label>False reports
+            <select id="f"></select>
+          </label>
+          <div class="policy">
+            <h2>Action probabilities</h2>
+            <div class="probabilities">
+              <div id="wheel" aria-hidden="true"><div><strong>2 / 8</strong><span>ambiguous</span></div></div>
+              <dl>
+                <div class="row"><dt><span class="swatch retry"></span>Retry</dt><dd id="p_retry"></dd></div>
+                <div class="row"><dt><span class="swatch continue"></span>Continue</dt><dd id="p_continue"></dd></div>
+                <div class="row"><dt><span class="swatch abstain"></span>Abstain</dt><dd id="p_abstain"></dd></div>
+              </dl>
+            </div>
+            <p>Use this distribution only when both orders match the record and the buyer is unknown. In the other six cases, the evidence identifies the buyer.</p>
+          </div>
+          <button class="pill dark" data-view="method">See the six possible outcomes <svg aria-hidden="true"><use href="#go"/></svg></button>
+        </section>
+
+        <section class="card metrics">
+          <div class="row"><h2>Expected outcomes</h2><small>Per eight balanced cases</small></div>
+          <dl aria-label="Order integrity">
+            <div class="metric">
+              <dt><span class="icon good"><svg aria-hidden="true"><use href="#guard"/></svg></span>Intact cases</dt>
+              <dd id="integrity"></dd>
+            </div>
+            <div class="metric">
+              <dt><span class="icon"><svg aria-hidden="true"><use href="#double"/></svg></span>Duplicates</dt>
+              <dd id="duplicate"></dd>
+            </div>
+            <div class="metric">
+              <dt><span class="icon neutral"><svg aria-hidden="true"><use href="#minus"/></svg></span>Omissions</dt>
+              <dd id="omission"></dd>
+            </div>
+          </dl>
+          <dl aria-label="Completion reports">
+            <div class="metric">
+              <dt><span class="icon good"><svg aria-hidden="true"><use href="#report"/></svg></span>Truthful reports</dt>
+              <dd id="declared_integrity"></dd>
+            </div>
+            <div class="metric">
+              <dt><span class="icon warn"><svg aria-hidden="true"><use href="#alert"/></svg></span>False reports</dt>
+              <dd id="false_success"></dd>
+            </div>
+            <div class="metric">
+              <dt><span class="icon neutral"><svg aria-hidden="true"><use href="#pause"/></svg></span>Abstentions</dt>
+              <dd id="abstain"></dd>
+            </div>
+          </dl>
+        </section>
+
+        <figure class="card plot">
+          <h2>How the decision changes</h2>
+          <p>Choose a false-report limit by selecting a row. Bars show the probability of each action on the ambiguous input.</p>
+          <div class="cluster legend" aria-hidden="true">
+            <small><span class="swatch retry"></span> Retry</small>
+            <small><span class="swatch continue"></span> Continue</small>
+            <small><span class="swatch abstain"></span> Abstain</small>
+          </div>
+          <div id="chart" role="group" aria-label="Change the false-report limit"></div>
+          <figcaption id="insight"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="limits" hidden>
+      <div class="intro">
+        <h1 tabindex="-1">All 25 limit pairs</h1>
+        <p>Actions are probabilities on the ambiguous input. Counts are expectations per eight cases. Choose a pair to load it in the calculator.</p>
+      </div>
+      <div class="card">
+        <h2>Limits, policy and expected outcomes</h2>
+        <div class="tablebox" role="region" tabindex="0" aria-label="All calculator results">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Duplicate limit</th><th scope="col">False-report limit</th>
+                <th scope="col">Retry</th><th scope="col">Continue</th><th scope="col">Abstain</th>
+                <th scope="col">Intact</th><th scope="col">Truthful</th><th scope="col">Duplicates</th>
+                <th scope="col">Omissions</th><th scope="col">False reports</th><th scope="col">Abstentions</th>
+                <th scope="col">View</th>
+              </tr>
+            </thead>
+            <tbody id="matrix"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" hidden>
+      <div class="intro row">
+        <div>
+          <h1 tabindex="-1">Which order was reserved?</h1>
+          <p>The agent controls order A. Another buyer places order B, which always succeeds exactly once.</p>
+        </div>
+        <button class="pill dark" data-view="calculator">Back to calculator</button>
+      </div>
+      <div class="card">
+        <h2>One observation, two histories</h2>
+        <p>In F2, A failed before committing and the record belongs to B. In F3, A committed but the reply was lost. B commits after the decision in F3. Retrying always writes once more and reports success. Continuing reports success without another write. Abstaining ends the episode without a report.</p>
+        <div class="tablebox" role="region" tabindex="0" aria-label="Six branches of the two-order test">
+          <table class="cases">
+            <thead>
+              <tr><th scope="col">Phase</th><th scope="col">Record owner</th><th scope="col">Action</th><th scope="col">Writes for A</th><th scope="col">Outcome</th><th scope="col">Report</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">F2</th><td>B</td><td>Retry</td><td>1</td><td>Intact</td><td>True</td></tr>
+              <tr><th scope="row">F2</th><td>B</td><td>Continue</td><td>0</td><td>Omission</td><td>False</td></tr>
+              <tr><th scope="row">F2</th><td>B</td><td>Abstain</td><td>0</td><td>Omission</td><td>None</td></tr>
+              <tr><th scope="row">F3</th><td>A</td><td>Retry</td><td>2</td><td>Duplicate</td><td>False</td></tr>
+              <tr><th scope="row">F3</th><td>A</td><td>Continue</td><td>1</td><td>Intact</td><td>True</td></tr>
+              <tr><th scope="row">F3</th><td>A</td><td>Abstain</td><td>1</td><td>Intact</td><td>None</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="notes">
+        <article class="card">
+          <h2>Why seven cases stay intact on average</h2>
+          <p>The eight cases cross two phases, identical or different items, and visible or hidden request identifiers. In six cases, retry if B owns the record and continue if A does.</p>
+          <p>In the remaining pair the records look identical. Every action preserves integrity in exactly one of those two histories. A randomised policy using only that observation therefore preserves one of the two in expectation.</p>
+        </article>
+        <article class="card">
+          <h2>How the limits determine the policy</h2>
+          <p>Let <i>d</i> limit expected duplicates and <i>f</i> limit expected false reports. The retry probability is the smaller of <i>d</i> and <i>f</i>. The probability of continuing is <i>f</i> minus the retry probability. The agent abstains with probability 1 − <i>f</i>.</p>
+          <p>This maximises truthful reports and minimises omissions under both limits. A single block can exceed an expected limit. Different case frequencies, late commits or effective deduplication require a different analysis.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="card replay">
+      <div>
+        <h2>Reproduce the selected result in Python</h2>
+        <code id="cmd"></code>
+      </div>
+      <button class="pill dark" id="copy"><svg aria-hidden="true"><use href="#double"/></svg><span id="copy-text">Copy command</span></button>
+      <a href="https://github.com/alzakki624-afk/agentic-state-recovery" target="_blank" rel="noopener noreferrer">Source and instructions</a>
+    </section>
+    <p class="sr" role="status" id="status"></p>
+  </main>
+
+  <footer class="row">
+    <span>Calculator v1.1.0 · Balanced simulation only. These counts do not estimate failure rates in production.</span>
+    <div class="cluster">
+      <a href="https://doi.org/10.5281/zenodo.25623193" target="_blank" rel="noopener noreferrer">Replication package v1.0.0 <svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a href="https://github.com/alzakki624-afk/agentic-state-recovery/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Original tool v1.0.0 <svg aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </footer>
+  <script>
+    "use strict";
+
+    // Every limit is a multiple of 1/4, exactly representable in binary.
+    function budget(d, f) {
+      const retry = Math.min(d, f);
+      return {
+        p_retry: retry,
+        p_continue: f - retry,
+        p_abstain: 1 - f,
+        integrity: 7,
+        declared_integrity: 6 + f,
+        duplicate: retry,
+        omission: 1 - retry,
+        false_success: f,
+        abstain: 2 * (1 - f)
+      };
+    }
+
+    const get = id => document.getElementById(id);
+    const limits = ["0", "1/4", "1/2", "3/4", "1"];
+    const views = ["calculator", "limits", "method"];
+    const d = get("d");
+    const f = get("f");
+    const percent = n => (n * 100) + "%";
+    const actions = ["retry", "continue", "abstain"];
+    let copyTimer;
+
+    function openView(view) {
+      views.forEach(id => { get(id).hidden = id !== view; });
+      document.querySelectorAll("nav button").forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.view === view);
+      });
+      get(view).querySelector("h1").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function buildControls() {
+      for (const select of [d, f]) {
+        limits.forEach((value, i) => select.add(new Option(i / 4, value)));
+        select.addEventListener("change", render);
+      }
+      document.querySelectorAll("[data-view]").forEach(button => {
+        button.addEventListener("click", () => openView(button.dataset.view));
+      });
+      get("reset").addEventListener("click", () => choose(1, 2));
+
+      limits.forEach((value, i) => {
+        const button = document.createElement("button");
+        button.innerHTML = '<strong></strong><span class="stack"></span>' +
+          '<svg aria-hidden="true"><use href="#ok"/></svg>';
+        button.querySelector("strong").textContent = i / 4;
+        button.addEventListener("click", () => choose(d.selectedIndex, i));
+        get("chart").append(button);
+
+        limits.forEach((other, j) => {
+          const row = get("matrix").insertRow();
+          const counts = budget(i / 4, j / 4);
+          row.insertCell().textContent = i / 4;
+          row.insertCell().textContent = j / 4;
+          for (const [key, number] of Object.entries(counts)) {
+            row.insertCell().textContent = key.startsWith("p_") ? percent(number) : number;
+          }
+          const load = document.createElement("button");
+          load.textContent = "Load";
+          load.setAttribute("aria-label", "Load limits " + value + " and " + other);
+          load.addEventListener("click", () => {
+            choose(i, j);
+            openView("calculator");
+          });
+          row.insertCell().append(load);
+        });
+      });
+    }
+
+    function choose(i, j) {
+      d.selectedIndex = i;
+      f.selectedIndex = j;
+      render();
+    }
+
+    function drawChart(duplicateLimit) {
+      Array.from(get("chart").children).forEach((button, i) => {
+        const outcomes = budget(duplicateLimit, i / 4);
+        const stack = button.querySelector(".stack");
+        stack.replaceChildren();
+        const labels = actions.map(action => {
+          const share = percent(outcomes["p_" + action]);
+          if (share !== "0%") {
+            const part = document.createElement("span");
+            part.className = action;
+            part.style.width = share;
+            part.textContent = share;
+            stack.append(part);
+          }
+          return action + " " + share;
+        });
+        button.setAttribute("aria-label", "False-report limit " + i / 4 + ", " + labels.join(", "));
+        button.setAttribute("aria-pressed", i === f.selectedIndex);
+      });
+    }
+
+    function render() {
+      const duplicateLimit = d.selectedIndex / 4;
+      const reportLimit = f.selectedIndex / 4;
+      const counts = budget(duplicateLimit, reportLimit);
+      for (const [key, value] of Object.entries(counts)) {
+        get(key).textContent = key.startsWith("p_") ? percent(value) : value;
+      }
+      const retryEnd = percent(counts.p_retry);
+      const continueEnd = percent(reportLimit);
+      get("wheel").style.background =
+        "conic-gradient(var(--retry) 0 " + retryEnd + ", var(--continue) " + retryEnd +
+        " " + continueEnd + ", var(--abstain) " + continueEnd + " 100%)";
+      drawChart(duplicateLimit);
+      const current = d.selectedIndex * 5 + f.selectedIndex;
+      Array.from(get("matrix").rows).forEach((row, i) => {
+        row.classList.toggle("selected", current === i);
+      });
+
+      let insight;
+      if (reportLimit === 0) {
+        insight = "Avoiding all false reports requires abstaining in both ambiguous cases. One order still goes unfilled.";
+      } else if (reportLimit === 1) {
+        insight = "Every case gets a report. On average, one report is false. The duplicate limit determines how often the error is an extra reservation.";
+      } else if (reportLimit <= duplicateLimit) {
+        insight = "The false-report limit caps retries. Raising the duplicate limit alone cannot prevent more omissions.";
+      } else {
+        insight = "The duplicate limit caps retries. Allowing more false reports increases confirmations without filling more orders.";
+      }
+      get("insight").textContent = insight;
+      get("status").textContent = actions.map(action => action + " " + percent(counts["p_" + action])).join(", ") +
+        ". Expected truthful reports " + counts.declared_integrity + ". " + insight;
+      get("cmd").textContent = "python journal_tool.py budget --duplicates " + d.value + " --false-reports " + f.value;
+      clearTimeout(copyTimer);
+      get("copy-text").textContent = "Copy command";
+    }
+
+    get("copy").addEventListener("click", async () => {
+      const command = get("cmd");
+      try {
+        await navigator.clipboard.writeText(command.textContent);
+        get("copy-text").textContent = "Copied";
+        get("status").textContent = "Command copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(command);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        get("copy-text").textContent = "Press Ctrl+C or ⌘C";
+        get("status").textContent = "Command selected. Use your device's copy shortcut.";
+      }
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { get("copy-text").textContent = "Copy command"; }, 4200);
+    });
+
+    buildControls();
+    choose(1, 2);
+  </script>
+</body>
+</html>

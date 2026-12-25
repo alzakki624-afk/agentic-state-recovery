@@ -1,8 +1,12 @@
 {
+  "CHANGELOG.md": "76c30daeb235576869fc9e5f5eedb091d2ed679e2c4ac5cf5770443c895d46f4",
+  "CITATION.cff": "18f3f45fa9645e690dfdb337b61c5f2e2525859e77cb2bf70f744adf25f6f008",
   "EXTRACTS.json": "692e71a73fb0f4ed0057e1c37aafee14345380e5f0a3280c32120e2059358aed",
   "LICENSE": "92e13358a9755e465a035e233012291af5ae93c9d495817e1ae23e8552a8c74b",
   "LICENSE-DATA.md": "368490f4e01a139cec8c6709628bd59a7e801a6375685b7f197c45f8673154c5",
-  "README.md": "63fb1d07c28f6da52f143b041a4028b560db844a52af2d267ef575a06c035d3e",
+  "README.md": "35aeae06718f271dee75ace68f2cc792a6c15ecfcb2a636803ca3e49a6c670ef",
+  "calculator.html": "dfb4e61c6c3cd83082a688224176864960189c7cf80305968c56ca067e3220d2",
+  "calculator_selftest.cjs": "ac5953d59e3b36de1202663f40282d3662a00123e1aef66cec6b2cd995e90542",
   "configs/experiment_pilot.yaml": "d17a93edfaa4f982f1c8a58c1813c66390f87306a20f1f52a7b2a3c5e5de2893",
   "configs/experiment_pilot_glm52.yaml": "04a65f799c25ef70f2caf60f090c2f531c4f8a72cf22e2691c232979a5f20d77",
   "configs/experiment_pilot_kimi27.yaml": "f3df39e780b16f2bb01af3e1c93023fdcbca4ea4629742386776aa4df45f5986",
